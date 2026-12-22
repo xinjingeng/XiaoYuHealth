@@ -2,9 +2,17 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f9fc" id="metaThemeColor">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="小愈问诊">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
   <title>小愈 · AI 智能问诊与食疗处方</title>
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
   <div class="app-shell">
@@ -92,15 +100,18 @@
             </div>
 
             <!-- 交互式人体部位点选 -->
-            <div class="card body-card">
-              <div class="card-head">
+            <div class="card body-card" id="bodyCard">
+              <div class="card-head body-toggle-head" id="btnToggleBody">
                 <div>
                   <h3>🧍 按身体部位点选症状</h3>
-                  <p class="muted">点击左侧人形部位，右侧快速勾选对应不适</p>
+                  <p class="muted">点击人形部位，快速勾选对应不适</p>
                 </div>
-                <span class="zone-pill" id="activeZoneName">头部</span>
+                <div class="body-head-right">
+                  <span class="zone-pill" id="activeZoneName">头部</span>
+                  <span class="body-chevron" aria-hidden="true">▾</span>
+                </div>
               </div>
-              <div class="body-split">
+              <div class="body-split" id="bodySplit">
                 <div class="body-svg-wrap">
                   <svg viewBox="0 0 200 320" class="body-svg" id="bodySvg" aria-label="人体部位选择图">
                     <!-- 轮廓剪影 -->
@@ -204,6 +215,23 @@
     <footer class="disclaimer">
       <span>⚠️ 本应用仅用于健康科普与日常自我护理参考，不能替代专业医生的面诊、检查与处方。如遇胸痛、呼吸困难、意识障碍、持续高热或剧烈疼痛，请立即就医或拨打 120。</span>
     </footer>
+
+    <!-- 移动端 App 底部导航栏 -->
+    <nav class="mobile-tabbar" aria-label="底部导航">
+      <button type="button" class="m-tab active" data-view="consult">
+        <span class="m-ic">🩺</span><span class="m-tx">问诊</span>
+      </button>
+      <button type="button" class="m-tab" data-view="wiki">
+        <span class="m-ic">📚</span><span class="m-tx">百科</span>
+      </button>
+      <button type="button" class="m-tab" data-view="history">
+        <span class="m-ic">📋</span><span class="m-tx">记录</span>
+        <span class="m-badge" id="mHistBadge" hidden>0</span>
+      </button>
+      <button type="button" class="m-tab" id="mBtnProfile">
+        <span class="m-ic">👤</span><span class="m-tx">档案</span>
+      </button>
+    </nav>
   </div>
 
   <!-- 健康档案弹窗 -->
@@ -268,11 +296,11 @@
   <!-- 轻提示 Toast -->
   <div class="toast" id="toast" hidden></div>
 
-  <script src="js/data-core.js?v=4"></script>
-  <script src="js/data-diseases-a.js?v=4"></script>
-  <script src="js/data-diseases-b.js?v=4"></script>
-  <script src="js/data-diseases-c.js?v=4"></script>
-  <script src="js/engine.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
+  <script src="js/data-core.js?v=5"></script>
+  <script src="js/data-diseases-a.js?v=5"></script>
+  <script src="js/data-diseases-b.js?v=5"></script>
+  <script src="js/data-diseases-c.js?v=5"></script>
+  <script src="js/engine.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
 </body>
 </html>

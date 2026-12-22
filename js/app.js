@@ -48,6 +48,8 @@
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     $('#btnTheme').textContent = theme === 'dark' ? '☀️' : '🌙';
+    var meta = $('#metaThemeColor');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0f1420' : '#f7f9fc');
     saveJson(STORE_THEME, theme);
   }
   function initTheme() {
@@ -63,7 +65,9 @@
   function switchView(name) {
     state.view = name;
     $$('.nav-tab').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-view') === name); });
+    $$('.m-tab[data-view]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-view') === name); });
     $$('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + name); });
+    if (window.innerWidth <= 768) window.scrollTo({ top: 0, behavior: 'smooth' });
     if (name === 'wiki') renderWiki();
     if (name === 'history') renderHistory();
   }
@@ -159,6 +163,12 @@
       pushHistory(text, a);
     }
     renderReport();
+    if (resetFollowup && window.innerWidth <= 1040) {
+      var pane = $('#resultPane');
+      if (pane && pane.scrollIntoView) {
+        setTimeout(function () { pane.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+      }
+    }
   }
 
   function pushHistory(text, a) {
@@ -183,6 +193,11 @@
     var b = $('#histBadge');
     b.textContent = state.history.length;
     b.hidden = state.history.length === 0;
+    var mb = $('#mHistBadge');
+    if (mb) {
+      mb.textContent = state.history.length;
+      mb.hidden = state.history.length === 0;
+    }
   }
 
   /* ==================== 渲染诊断与处方报告 ==================== */
@@ -669,6 +684,13 @@
       syncModalFromProfile();
       $('#profileModal').hidden = false;
     });
+    var mProf = $('#mBtnProfile');
+    if (mProf) {
+      mProf.addEventListener('click', function () {
+        syncModalFromProfile();
+        $('#profileModal').hidden = false;
+      });
+    }
     $('#btnCloseProfile').addEventListener('click', function () { $('#profileModal').hidden = true; });
     $('#profileModal').addEventListener('click', function (e) {
       if (e.target === $('#profileModal')) $('#profileModal').hidden = true;
@@ -723,6 +745,16 @@
     $$('.nav-tab').forEach(function (b) {
       b.addEventListener('click', function () { switchView(b.getAttribute('data-view')); });
     });
+    $$('.m-tab[data-view]').forEach(function (b) {
+      b.addEventListener('click', function () { switchView(b.getAttribute('data-view')); });
+    });
+    var bodyCard = $('#bodyCard'), toggleBody = $('#btnToggleBody');
+    if (bodyCard && toggleBody) {
+      if (window.innerWidth <= 768) bodyCard.classList.add('collapsed');
+      toggleBody.addEventListener('click', function () {
+        if (window.innerWidth <= 768) bodyCard.classList.toggle('collapsed');
+      });
+    }
     $('#btnHome').addEventListener('click', function () { switchView('consult'); });
 
     $('#btnAnalyze').addEventListener('click', function () { runConsult(true, true); });

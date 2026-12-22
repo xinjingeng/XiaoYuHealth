@@ -1,0 +1,18 @@
+{
+  "name": "小愈 · AI 智能问诊与食疗处方",
+  "short_name": "小愈问诊",
+  "description": "输入症状即可推理常见病症，提供对症用药、严格忌口、推荐蔬果与食疗方",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f9fc",
+  "theme_color": "#3b82f6",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
