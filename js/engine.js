@@ -217,6 +217,37 @@
     };
   };
 
+  /* ---------- 零线索/弱线索时的部位引导追问 ---------- */
+  var REGION_GUIDES = [
+    { re: /鼻|涕|喷嚏/, name: '鼻部', keys: ['nose_sore', 'nose_itch', 'nasal_block', 'runny_clear', 'sneeze', 'runny_yellow'] },
+    { re: /嗓|喉|咽|咳|痰/, name: '咽喉与呼吸道', keys: ['sore_throat', 'cough', 'phlegm_yellow', 'phlegm_white', 'dry_cough', 'fever'] },
+    { re: /眼|泪|视/, name: '眼部', keys: ['red_eye', 'eye_itch', 'eye_discharge', 'tearing'] },
+    { re: /口|嘴|牙|舌/, name: '口腔', keys: ['mouth_ulcer', 'gum', 'dry_mouth', 'bad_breath'] },
+    { re: /头|脑|晕/, name: '头部', keys: ['headache', 'side_headache', 'band_headache', 'dizzy', 'fever'] },
+    { re: /胃|肚|腹|拉|吐|便|肛/, name: '消化道', keys: ['stomach_pain', 'abd_pain', 'diarrhea', 'nausea', 'acid', 'bloating', 'constipation'] },
+    { re: /皮|疹|痒|包|红点|脚/, name: '皮肤', keys: ['itchy_skin', 'wheal', 'eczema_skin', 'rash', 'foot_itch', 'allergen'] },
+    { re: /脖|肩|颈|腰|关节|趾|手麻/, name: '骨骼关节', keys: ['neck_pain', 'hand_numb', 'back_pain', 'joint_pain', 'toe'] },
+    { re: /尿|小便|经|姨妈/, name: '泌尿 / 妇科', keys: ['urine_freq', 'urine_pain', 'period_pain', 'lower_abd'] },
+    { re: /睡|梦|累|乏|慌|烦|焦/, name: '睡眠与情绪', keys: ['insomnia', 'anxiety', 'fatigue', 'palpitation', 'stress'] }
+  ];
+
+  YX.guideQuestions = function (text, found, denied, asked) {
+    init();
+    var t = normalize(text);
+    var region = null;
+    for (var i = 0; i < REGION_GUIDES.length; i++) {
+      if (REGION_GUIDES[i].re.test(t)) { region = REGION_GUIDES[i]; break; }
+    }
+    var pool = region ? region.keys : ['fever', 'cough', 'sore_throat', 'headache', 'stomach_pain', 'diarrhea', 'itchy_skin', 'insomnia', 'nose_itch', 'neck_pain'];
+    var list = [];
+    pool.forEach(function (k) {
+      if (!found[k] && !denied[k] && asked.indexOf(k) === -1 && YX.LEX[k] && YX.LEX[k][1]) {
+        list.push({ key: k, label: YX.LEX[k][0], q: YX.LEX[k][1] });
+      }
+    });
+    return { region: region ? region.name : '全身常见不适', items: list };
+  };
+
   /* ---------- 自适应追问：挑选最能区分候选病症的症状 ---------- */
   YX.nextQuestion = function (a, asked) {
     var cands = a.ranked.slice(0, 3);

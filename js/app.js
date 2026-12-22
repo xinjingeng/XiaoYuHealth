@@ -240,16 +240,32 @@
       );
     }
 
-    // 3. 信息不足提示（仅在完全未匹配到任何病症时展示）
+    // 3. 信息较少/未匹配病症时：不卡死，直接弹出互动引导追问
     if (a.insufficient) {
+      var guide = YX.guideQuestions(a.text, a.found, a.denied, state.asked);
+      var firstQ = guide.items[0];
+      var pillsHtml = guide.items.slice(0, 8).map(function (it) {
+        return '<button type="button" class="ans-btn yes" data-q="' + esc(it.key) + '" data-v="1">+ 有' + esc(it.label) + '</button>';
+      }).join('');
       html.push(
-        '<div class="insuff-card">' +
-          '<div style="font-size:34px">🤔</div>' +
-          '<h3>暂时没有识别到明确的症状词</h3>' +
-          '<p>只要写出 1 个具体不适（比如「鼻子痒」「胃痛」「发烧」「拉肚子」「失眠」），我就能开始初步推理并通过追问帮你细化，或者直接在左侧人形图点选部位。</p>' +
+        '<div class="followup-card">' +
+          '<div class="followup-top">' +
+            '<span class="followup-badge">💬 主动追问 · 帮你定位「' + esc(guide.region) + '」问题</span>' +
+          '</div>' +
+          (firstQ
+            ? '<p class="followup-q">' + esc(firstQ.q) + '</p>' +
+              '<div class="followup-actions" style="margin-bottom:12px">' +
+                '<button type="button" class="ans-btn yes" data-q="' + esc(firstQ.key) + '" data-v="1">✓ 是的，有</button>' +
+                '<button type="button" class="ans-btn no" data-q="' + esc(firstQ.key) + '" data-v="0">✕ 没有</button>' +
+                '<button type="button" class="ans-btn skip" data-q="' + esc(firstQ.key) + '" data-v="-1">不确定 / 下一题</button>' +
+              '</div>'
+            : '<p class="followup-q">你目前最明显的不舒服是下面哪一项？</p>') +
+          '<div class="sub-label" style="margin-top:8px">或者直接点选你有的症状（点一下立即开始推理）：</div>' +
+          '<div class="followup-actions">' + pillsHtml + '</div>' +
         '</div>'
       );
       box.innerHTML = html.join('');
+      bindReportEvents(box, null, false);
       return;
     }
 
