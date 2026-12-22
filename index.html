@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小愈 · AI 智能问诊与食疗处方</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部导航栏 -->
+    <header class="topbar">
+      <div class="brand" id="btnHome" title="回到智能问诊">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32">
+            <defs>
+              <linearGradient id="gLogo" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#10b981"/>
+                <stop offset="100%" stop-color="#0f766e"/>
+              </linearGradient>
+            </defs>
+            <rect width="36" height="36" rx="11" fill="url(#gLogo)"/>
+            <path d="M18 9v18M9 18h18" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="26.5" cy="9.5" r="3" fill="#a7f3d0"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">小愈</span>
+          <span class="brand-sub">AI 问诊 · 对症食疗</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-view="consult" role="tab">
+          <span class="tab-ic">🩺</span><span>智能问诊</span>
+        </button>
+        <button class="nav-tab" data-view="wiki" role="tab">
+          <span class="tab-ic">📚</span><span>常见病百科</span>
+        </button>
+        <button class="nav-tab" data-view="history" role="tab">
+          <span class="tab-ic">📋</span><span>问诊记录</span>
+          <span class="badge-count" id="histBadge" hidden>0</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="pill-btn profile-btn" id="btnProfile" title="设置年龄、过敏史和慢病史，获得个性化用药与饮食提醒">
+          <span>👤</span>
+          <span id="profileSummary">健康档案</span>
+        </button>
+        <button class="icon-btn" id="btnTheme" title="切换浅色 / 护眼深色模式" aria-label="切换主题">🌙</button>
+      </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-wrap">
+      <!-- ==================== 视图 1：智能问诊 ==================== -->
+      <section class="view active" id="view-consult">
+        <div class="consult-grid">
+          <!-- 左侧：输入 + 人体部位点选 -->
+          <div class="consult-left">
+            <div class="hero-card">
+              <div class="hero-head">
+                <div>
+                  <h1>哪里不舒服？告诉我你的感受</h1>
+                  <p>支持自然语言描述，自动识别体温、病程、否定表达与危险信号，生成对症用药、忌口与蔬果食疗清单。</p>
+                </div>
+                <button class="ghost-btn sm" id="btnReset" title="开始新一轮问诊">↻ 新问诊</button>
+              </div>
+
+              <!-- 症状输入框 -->
+              <div class="input-box">
+                <textarea id="symptomInput" rows="3" placeholder="例如：昨天淋雨后怕冷，流清鼻涕，鼻塞打喷嚏，嗓子有点痒，没有发烧…"></textarea>
+                <div class="input-bar">
+                  <div class="input-hints">
+                    <button class="text-btn" id="btnExample">✨ 换一个示例</button>
+                    <span class="sep">·</span>
+                    <span class="shortcut-tip">Ctrl + Enter 立即推理</span>
+                  </div>
+                  <button class="primary-btn" id="btnAnalyze">
+                    <span>开始推理诊断</span>
+                    <span class="arrow">→</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 快捷症状标签 -->
+              <div class="quick-wrap">
+                <div class="sub-label">常见症状快选（点击追加）</div>
+                <div class="chip-list" id="quickChips"></div>
+              </div>
+            </div>
+
+            <!-- 交互式人体部位点选 -->
+            <div class="card body-card">
+              <div class="card-head">
+                <div>
+                  <h3>🧍 按身体部位点选症状</h3>
+                  <p class="muted">点击左侧人形部位，右侧快速勾选对应不适</p>
+                </div>
+                <span class="zone-pill" id="activeZoneName">头部</span>
+              </div>
+              <div class="body-split">
+                <div class="body-svg-wrap">
+                  <svg viewBox="0 0 200 320" class="body-svg" id="bodySvg" aria-label="人体部位选择图">
+                    <!-- 轮廓剪影 -->
+                    <g class="body-silhouette">
+                      <circle cx="100" cy="36" r="22"/>
+                      <rect x="91" y="57" width="18" height="16" rx="6"/>
+                      <path d="M62 75 Q100 68 138 75 L152 154 L138 158 L130 108 L128 190 L132 300 L110 300 L102 206 L98 206 L90 300 L68 300 L72 190 L70 108 L62 158 L48 154 Z"/>
+                    </g>
+                    <!-- 可点选热区 -->
+                    <circle class="hotspot active" data-zone="head" cx="100" cy="24" r="14"><title>头部</title></circle>
+                    <circle class="hotspot" data-zone="eye" cx="92" cy="34" r="6"><title>眼睛</title></circle>
+                    <circle class="hotspot" data-zone="nose" cx="100" cy="39" r="5.5"><title>鼻子</title></circle>
+                    <circle class="hotspot" data-zone="mouth" cx="100" cy="48" r="6"><title>口腔</title></circle>
+                    <rect class="hotspot" data-zone="throat" x="92" y="57" width="16" height="13" rx="6"><title>咽喉</title></rect>
+                    <rect class="hotspot" data-zone="neck" x="66" y="70" width="68" height="14" rx="7"><title>颈肩</title></rect>
+                    <rect class="hotspot" data-zone="chest" x="74" y="88" width="52" height="32" rx="10"><title>胸部</title></rect>
+                    <rect class="hotspot" data-zone="stomach" x="76" y="124" width="48" height="26" rx="9"><title>上腹 · 胃</title></rect>
+                    <rect class="hotspot" data-zone="belly" x="76" y="154" width="48" height="32" rx="10"><title>下腹</title></rect>
+                    <circle class="hotspot" data-zone="limbs" cx="55" cy="148" r="11"><title>四肢关节</title></circle>
+                    <circle class="hotspot" data-zone="limbs" cx="145" cy="148" r="11"><title>四肢关节</title></circle>
+                    <rect class="hotspot" data-zone="limbs" x="70" y="210" width="22" height="82" rx="10"><title>四肢关节</title></rect>
+                    <rect class="hotspot" data-zone="limbs" x="108" y="210" width="22" height="82" rx="10"><title>四肢关节</title></rect>
+                  </svg>
+                  <button class="zone-whole-btn" data-zone="whole">✨ 全身症状</button>
+                </div>
+                <div class="zone-panel">
+                  <div class="zone-tabs" id="zoneTabs"></div>
+                  <div class="zone-symptoms" id="zoneSymptoms"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右侧：实时推理、追问与处方报告 -->
+          <div class="consult-right" id="resultPane">
+            <!-- 初始欢迎状态 -->
+            <div class="empty-state" id="emptyState">
+              <div class="empty-orb">🌿</div>
+              <h2>随时为你进行结构化问诊推理</h2>
+              <p>输入症状后，小愈会自动提取关键线索、排查急症危险信号，并通过 1–2 个精准追问锁定最可能的病症。</p>
+              <div class="feature-grid">
+                <div class="feat-item">
+                  <span class="feat-ic">🧠</span>
+                  <strong>智能鉴别推理</strong>
+                  <span>识别否定词、体温与病程，给出概率排序</span>
+                </div>
+                <div class="feat-item">
+                  <span class="feat-ic">💊</span>
+                  <strong>对症安全用药</strong>
+                  <span>结合过敏史与慢病史自动预警禁忌药物</span>
+                </div>
+                <div class="feat-item">
+                  <span class="feat-ic">🚫</span>
+                  <strong>清晰忌口清单</strong>
+                  <span>明确列出不能吃的食物及背后医学原因</span>
+                </div>
+                <div class="feat-item">
+                  <span class="feat-ic">🥬</span>
+                  <strong>蔬果与食疗方</strong>
+                  <span>推荐对应蔬菜、水果、主食与居家汤饮</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 诊断结果容器（由 app.js 动态渲染） -->
+            <div class="report-container" id="reportContainer" hidden></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 视图 2：常见病百科 ==================== -->
+      <section class="view" id="view-wiki">
+        <div class="wiki-header">
+          <div>
+            <h2>📚 常见病症与食疗百科</h2>
+            <p class="muted">收录 27 种日常高发病症的用药参考、忌口清单、推荐蔬果与食疗方</p>
+          </div>
+          <div class="wiki-search">
+            <span>🔍</span>
+            <input type="text" id="wikiSearch" placeholder="搜索病症、症状、药物或食物…">
+          </div>
+        </div>
+        <div class="cat-pills" id="wikiCats"></div>
+        <div class="wiki-grid" id="wikiGrid"></div>
+      </section>
+
+      <!-- ==================== 视图 3：问诊记录 ==================== -->
+      <section class="view" id="view-history">
+        <div class="wiki-header">
+          <div>
+            <h2>📋 我的问诊记录</h2>
+            <p class="muted">记录仅保存在当前浏览器本地，随时回顾历史诊断与饮食处方</p>
+          </div>
+          <button class="ghost-btn danger" id="btnClearHistory">清空记录</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </section>
+    </main>
+
+    <!-- 免责声明底栏 -->
+    <footer class="disclaimer">
+      <span>⚠️ 本应用仅用于健康科普与日常自我护理参考，不能替代专业医生的面诊、检查与处方。如遇胸痛、呼吸困难、意识障碍、持续高热或剧烈疼痛，请立即就医或拨打 120。</span>
+    </footer>
+  </div>
+
+  <!-- 健康档案弹窗 -->
+  <div class="modal-backdrop" id="profileModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+      <div class="modal-head">
+        <div>
+          <h3 id="profileTitle">👤 个人健康档案</h3>
+          <p class="muted">用于个性化用药禁忌排查与饮食安全提醒（仅存本地）</p>
+        </div>
+        <button class="icon-btn" id="btnCloseProfile" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row-2">
+          <label class="field">
+            <span>性别</span>
+            <div class="seg-group" id="sexGroup">
+              <button type="button" class="seg-btn active" data-val="">不限</button>
+              <button type="button" class="seg-btn" data-val="male">男</button>
+              <button type="button" class="seg-btn" data-val="female">女</button>
+            </div>
+          </label>
+          <label class="field">
+            <span>年龄（岁）</span>
+            <input type="number" id="inputAge" min="1" max="120" placeholder="如 28">
+          </label>
+        </div>
+
+        <label class="check-row" id="pregRow">
+          <input type="checkbox" id="inputPregnant">
+          <span>当前处于孕期或哺乳期（开启后自动标注孕期禁用药物）</span>
+        </label>
+
+        <div class="field">
+          <span>过敏史（可多选）</span>
+          <div class="check-pills" id="allergyPills"></div>
+        </div>
+
+        <div class="field">
+          <span>基础慢病史（可多选）</span>
+          <div class="check-pills" id="chronicPills"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="ghost-btn" id="btnResetProfile">重置档案</button>
+        <button class="primary-btn" id="btnSaveProfile">保存并生效</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 百科详情抽屉弹窗 -->
+  <div class="modal-backdrop" id="wikiModal" hidden>
+    <div class="modal-card modal-lg" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 id="wikiModalTitle">病症详情</h3>
+        <button class="icon-btn" id="btnCloseWiki" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body" id="wikiModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="js/data-core.js"></script>
+  <script src="js/data-diseases-a.js"></script>
+  <script src="js/data-diseases-b.js"></script>
+  <script src="js/data-diseases-c.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
