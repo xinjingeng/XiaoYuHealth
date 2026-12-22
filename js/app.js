@@ -240,17 +240,26 @@
       );
     }
 
-    // 3. 信息不足提示
+    // 3. 信息不足提示（仅在完全未匹配到任何病症时展示）
     if (a.insufficient) {
       html.push(
         '<div class="insuff-card">' +
           '<div style="font-size:34px">🤔</div>' +
-          '<h3>当前症状线索较少，暂时无法准确推断</h3>' +
-          '<p>试着补充具体部位、持续时间、是否发烧或诱因（如着凉、吃坏东西、熬夜等），或者直接在左侧人形图点选症状。</p>' +
+          '<h3>暂时没有识别到明确的症状词</h3>' +
+          '<p>只要写出 1 个具体不适（比如「鼻子痒」「胃痛」「发烧」「拉肚子」「失眠」），我就能开始初步推理并通过追问帮你细化，或者直接在左侧人形图点选部位。</p>' +
         '</div>'
       );
       box.innerHTML = html.join('');
       return;
+    }
+
+    if (a.lowConfidence && state.asked.length === 0) {
+      html.push(
+        '<div class="flag-banner warn">' +
+          '<div class="flag-ic">💡</div>' +
+          '<div class="flag-body"><h4>当前线索较少，以下为初步推测</h4><p>回答下方 1–2 个追问，或补充持续时间、伴随症状，推理准确度会立刻提升。</p></div>' +
+        '</div>'
+      );
     }
 
     // 4. 自适应精准追问（最多追问 3 题，已高置信时跳过）

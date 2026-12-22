@@ -212,7 +212,8 @@
       text: text, found: ex.found, denied: ex.denied, temp: ex.temp, days: ex.days,
       flags: detectFlags(ex.found), warns: durationWarns(ex.found, ex.days, ex.temp),
       ranked: ranked, symptomCount: nSym,
-      insufficient: !ranked.length || ranked[0].score < 2.2
+      lowConfidence: ranked.length > 0 && ranked[0].score < 2.2,
+      insufficient: !ranked.length
     };
   };
 
